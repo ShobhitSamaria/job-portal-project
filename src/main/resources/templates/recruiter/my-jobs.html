@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Jobs - JobPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css/style.css">
+    <style>
+        /* Popup styling */
+        .custom-notif {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            color: white;
+            font-weight: bold;
+            border-radius: 5px;
+            z-index: 9999;
+            display: none; /* Hidden initially */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+        .notif-success { background-color: #28a745; } /* Green */
+        .notif-delete { background-color: #dc3545; }  /* Red */
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .my-jobs-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            margin-top: 2rem;
+        }
+
+        .jobs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            table-layout: fixed;
+        }
+
+        .jobs-table th {
+            background-color: var(--bg-light);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .jobs-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            height: 80px;
+        }
+
+        .jobs-table tr:hover {
+            background-color: var(--bg-light);
+        }
+
+        .job-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            max-height: 2.8em;
+            line-height: 1.4;
+        }
+
+        .job-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-height: 2.8em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .experience-badge {
+            background-color: var(--bg-light);
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            -webkit-line-clamp: 2;
+            max-height: 2.4em;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .skill-tag {
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+
+        /* Three-dots menu styles */
+        .action-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .three-dots-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .three-dots-btn:hover {
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            min-width: 120px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--bg-light);
+        }
+
+        .dropdown-item.view {
+            color: var(--primary-color);
+        }
+
+        .dropdown-item.delete {
+            color: #dc3545;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.25rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .close-btn:hover {
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-detail {
+            margin-bottom: 1rem;
+        }
+
+        .modal-detail h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-detail p {
+            color: var(--text-primary);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .modal-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .add-job-btn {
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .my-jobs-container {
+                padding: 1rem;
+            }
+
+            .jobs-table {
+                font-size: 0.9rem;
+            }
+
+            .jobs-table th,
+            .jobs-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .job-title {
+                max-width: 150px;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .jobs-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .dropdown-menu {
+                right: auto;
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<div id="popupBox" class="custom-notif">
+    <span id="popupText"></span>
+</div>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a th:href="@{/recruiter/dashboard}" class="logo">JobPortal</a>
+            <div class="nav-buttons">
+                <span style="color: var(--text-secondary); margin-right: 1rem;">Welcome</span>
+                <form th:action="@{/recruiter/dashboard}" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Dashboard</button>
+                </form>
+                <form th:action="@{/logout}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="dashboard">
+    <div class="container" style="max-width: 1400px;">
+        <div class="dashboard-header">
+            <h1>My Jobs</h1>
+            <p>Manage your posted job opportunities</p>
+        </div>
+
+        <div class="my-jobs-container">
+            <a th:href="@{/recruiter/post-job}" class="btn btn-primary add-job-btn">
+                <i class="fas fa-plus" style="margin-right: 0.5rem;"></i>Post New Job
+            </a>
+
+            <div class="table-responsive">
+                <table class="jobs-table" th:if="${not #lists.isEmpty(jobs)}">
+                    <thead>
+                    <tr>
+                        <th style="width: 15%;">Job Title</th>
+                        <th style="width: 25%;">Job Description</th>
+                        <th style="width: 10%;">Experience</th>
+                        <th style="width: 20%;">Required Skills</th>
+                        <th style="width: 6%;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="job : ${jobs}">
+                        <td>
+                            <div class="job-title" th:text="${job.jobTitle}">Title</div>
+                        </td>
+                        <td>
+                            <div class="job-description" th:text="${job.jobDescription}">Description</div>
+                        </td>
+                        <td>
+                            <span class="experience-badge" th:text="${job.minExperience}">Exp</span>
+                        </td>
+                        <td>
+                            <div class="skills-container">
+                                <span th:each="skill : ${#strings.arraySplit(job.requiredSkills, ',')}"
+                                      class="skill-tag" th:text="${skill}">Skill</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-menu">
+                                <button class="three-dots-btn" onclick="toggleMenu(this)">⋮</button>
+                                <div class="dropdown-menu">
+                                    <div class="dropdown-item view"
+                                         th:onclick="viewJob([[${job.jobTitle}]], [[${job.jobDescription}]], [[${job.minExperience}]], [[${job.requiredSkills}]], [[${#temporals.format(job.postedDate, 'dd MMM yyyy, hh:mm a')}]])">
+                                        View
+                                    </div>
+                                    <div class="dropdown-item delete"
+                                         th:onclick="confirmDelete([[${job.id}]], [[${job.jobTitle}]])">
+                                        Delete
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(jobs)}" style="text-align: center; padding: 3rem;">
+                <h3>No Jobs Posted Yet</h3>
+                <p>You haven't posted any job opportunities yet. Click the "Post New Job" button to get started.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="viewJobModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Job Details</h2>
+            <button type="button" class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-detail">
+                <h4 style="color: var(--primary-color);">Job Title</h4>
+                <p id="modalJobTitle"></p>
+            </div>
+            <div class="modal-detail">
+                <h4 style="color: var(--primary-color);">Job Description</h4>
+                <p id="modalJobDescription"></p>
+            </div>
+            <div class="modal-detail">
+                <h4 style="color: var(--primary-color);">Minimum Experience</h4>
+                <p id="modalExperience"></p>
+            </div>
+            <div class="modal-detail">
+                <h4 style="color: var(--primary-color);">Required Skills</h4>
+                <div id="modalSkills" class="modal-skills"></div>
+            </div>
+            <div class="modal-detail">
+                <h4 style="color: var(--primary-color);">Posted Date & Time</h4>
+                <p id="modalPostedDate"></p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+<div id="deleteModal" class="modal">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+        <h3 style="color: #dc3545;">Confirm Delete</h3>
+        <p>Are you sure you want to delete <br><strong id="deleteJobName"></strong>?</p>
+        <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+            <a id="confirmDeleteBtn" href="#" class="btn" style="background-color: #dc3545; color: white; text-decoration: none; padding: 0.5rem 1.5rem; border-radius: var(--radius-md);">Delete</a>
+        </div>
+    </div>
+</div>
+<div id="notification-container"></div>
+
+<script th:inline="javascript">
+    window.addEventListener('load', function() {
+        const params = new URLSearchParams(window.location.search);
+        const status = params.get('status');
+        const box = document.getElementById('popupBox');
+        const text = document.getElementById('popupText');
+
+        if (status && box && text) {
+            if (status === 'posted') {
+                text.innerText = "Success: Job Created Successfully!";
+                box.classList.add('notif-success');
+                box.style.display = 'block';
+            } else if (status === 'deleted') {
+                text.innerText = "Removed: Job Deleted Successfully!";
+                box.classList.add('notif-delete');
+                box.style.display = 'block';
+            }
+
+            setTimeout(() => {
+                box.style.display = 'none';
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }, 4000);
+        }
+    });
+
+    // Toggle Three Dots Menu
+    function toggleMenu(button) {
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            if (menu !== button.nextElementSibling) menu.classList.remove('show');
+        });
+        button.nextElementSibling.classList.toggle('show');
+    }
+
+    // Modal View Function
+    function viewJob(title, description, experience, skills, postedDate) {
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            menu.classList.remove('show');
+        });
+        document.getElementById('modalJobTitle').textContent = title;
+        document.getElementById('modalJobDescription').textContent = description;
+        document.getElementById('modalExperience').textContent = experience;
+        document.getElementById('modalPostedDate').textContent = postedDate;
+
+        const skillsContainer = document.getElementById('modalSkills');
+        skillsContainer.innerHTML = '';
+        if(skills) {
+            skills.split(',').forEach(skill => {
+                const span = document.createElement('span');
+                span.className = 'skill-tag';
+                span.textContent = skill.trim();
+                skillsContainer.appendChild(span);
+            });
+        }
+        document.getElementById('viewJobModal').classList.add('show');
+    }
+
+    function closeModal() { document.getElementById('viewJobModal').classList.remove('show'); }
+
+    // Delete Logic
+    function confirmDelete(jobId, jobTitle) {
+        // Close dropdown menu
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            menu.classList.remove('show');
+        });
+
+        // Set job name in modal
+        document.getElementById('deleteJobName').textContent = jobTitle;
+
+        // Set the actual URL in the Delete button
+        document.getElementById('confirmDeleteBtn').href = '/recruiter/delete-job/' + jobId;
+
+        // Show modal
+        document.getElementById('deleteModal').classList.add('show');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.remove('show');
+    }
+
+    // Close on outside click
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) closeModal();
+        if (!event.target.closest('.action-menu')) {
+            document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job - JobPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css/style.css">
+</head>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a th:href="@{/recruiter/dashboard}" class="logo">JobPortal</a>
+            <div class="nav-buttons">
+                <span style="color: var(--text-secondary); margin-right: 1rem;">Welcome</span>
+                <form th:action="@{/recruiter/dashboard}" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Dashboard</button>
+                </form>
+                <form th:action="@{/logout}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Post New Job</h1>
+            <p>Create a job posting to attract qualified candidates</p>
+        </div>
+
+        <form th:action="@{/recruiter/save-job}" method="post" id="jobForm">
+            <div class="profile-container" style="max-width: 100%;">
+                <div class="profile-section">
+                    <h2>Job Details</h2>
+
+                    <div class="form-group">
+                        <label for="title" class="form-label">Job Title *</label>
+                        <input type="text" id="title" name="jobTitle" class="form-input"
+                               placeholder="e.g., Frontend Developer" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Job Description *</label>
+                        <textarea id="description" name="jobDescription" class="form-input" rows="6"
+                                  placeholder="Describe the role, responsibilities, and requirements..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="experience" class="form-label">Experience Required *</label>
+                        <select id="experience" name="minExperience" class="form-select" required>
+                            <option value="">Select experience level</option>
+                            <option value="0-1">0-1 years (Entry Level)</option>
+                            <option value="2-3">2-3 years (Junior)</option>
+                            <option value="4-6">4-6 years (Mid Level)</option>
+                            <option value="7-10">7-10 years (Senior)</option>
+                            <option value="10+">10+ years (Expert)</option>
+                        </select>
+                    </div>
+
+                    <!-- FIXED Skills Section -->
+                    <div class="form-group">
+                        <label class="form-label">Required Skills</label>
+                        <div class="skills-container" id="skills-container">
+                            <!-- Dynamic skills will appear here -->
+                            <input type="text" id="skill-input" class="skill-input" style="min-width: 300px"
+                                   placeholder="Type skill (e.g., Java) and press Enter">
+                        </div>
+                        <!-- Hidden input for form submission -->
+                        <input type="hidden" id="final-skills" name="requiredSkills" value="">
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary btn-lg">Post Job</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const skillInput = document.getElementById('skill-input');
+        const skillsContainer = document.getElementById('skills-container');
+        const finalSkillsInput = document.getElementById('final-skills');
+        const jobForm = document.getElementById('jobForm');
+        let skillsArray = [];
+
+        // **FIXED: Prevent form submit + empty skills**
+        skillInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // **CRITICAL CHECK: Empty skill block karo**
+                const skill = skillInput.value.trim();
+                if (skill.length > 0) {
+                    addSkill(skill);
+                }
+                return false;
+            }
+        });
+
+        // Comma separation
+        skillInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+
+                const skill = skillInput.value.trim();
+                if (skill !== '') {
+                    addSkill(skill);
+                }
+            }
+        });
+
+
+        function addSkill(skill) {
+            const normalized = skill.toLowerCase();
+
+            if (!skillsArray.map(s => s.toLowerCase()).includes(normalized)) {
+                skillsArray.push(skill);
+                createSkillTag(skill);
+                updateFinalSkills();
+            }
+
+            skillInput.value = '';
+        }
+
+
+        function createSkillTag(text) {
+            const tag = document.createElement('span');
+            tag.className = 'skill-tag';
+            tag.innerHTML = `
+            ${text}
+            <span class="skill-tag-remove" onclick="window.parent.removeSkill('${text.replace(/'/g, "\\'")}')">×</span>
+        `;
+            skillsContainer.insertBefore(tag, skillInput);
+        }
+
+        function updateFinalSkills() {
+            finalSkillsInput.value = skillsArray.join(',');
+        }
+
+        // **GLOBAL FUNCTION: Window scope mein define**
+        window.removeSkill = function(skillName) {
+            skillsArray = skillsArray.filter(skill => skill !== skillName);
+            updateFinalSkills();
+
+            // Remove matching tags
+            document.querySelectorAll('.skill-tag').forEach(tag => {
+                const tagText = tag.firstChild.textContent.trim();
+                if (tagText === skillName) {
+                    tag.remove();
+                }
+            });
+        };
+
+        // **PASTE FROM EXISTING SKILLS** (if editing)
+        const existingSkills = finalSkillsInput.value ? finalSkillsInput.value.split(',').map(s => s.trim()).filter(s => s) : [];
+        skillsArray = [...existingSkills];
+        existingSkills.forEach(skill => createSkillTag(skill));
+        updateFinalSkills();
+    });
+</script>
+
+<script th:inline="javascript">
+    window.addEventListener('load', function() {
+        // Step 1: Read 'status' from URL
+        const params = new URLSearchParams(window.location.search);
+        const status = params.get('status');
+        const box = document.getElementById('popupBox');
+        const text = document.getElementById('popupText');
+
+        if (status) {
+            // Step 2: Configure message and color
+            if (status === 'posted') {
+                text.innerText = "Success: Job Created Successfully!";
+                box.classList.add('notif-success');
+            } else if (status === 'deleted') {
+                text.innerText = "Removed: Job Deleted Successfully!";
+                box.classList.add('notif-delete');
+            }
+
+            // Step 3: Show the box
+            box.style.display = 'block';
+
+            // Step 4: Hide after 4 seconds and clean URL
+            setTimeout(() => {
+                box.style.display = 'none';
+                // This removes '?status=...' from address bar without refreshing
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }, 4000);
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employer Dashboard - JobPortal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/css/style.css">
+</head>
+<body>
+<header class="header">
+  <div class="container">
+    <div class="header-content">
+      <a class="logo">JobPortal</a>
+      <div class="nav-buttons">
+        <span style="color: var(--text-secondary); margin-right: 1rem; margin-top: 0.5rem;">Welcome</span>
+
+        <!-- Logout form -->
+        <form th:action="@{/logout}" method="post" style="display: inline-block;">
+          <button type="submit" class="btn btn-secondary">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<main class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Job Seeker Dashboard</h1>
+      <p>Manage your job search and discover new opportunities</p>
+    </div>
+    <div class="basic-info">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>Basic Info</h2>
+        <a th:href="@{/seeker/edit-profile}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem; text-decoration: none; display: inline-block;">
+          Edit
+        </a>      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Full Name</label>
+          <p><span th:text="${user.fullName}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Email</label>
+          <p><span th:text="${user.email}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Qualification</label>
+          <p><span th:text="${profile?.qualification ?: '-'}">Default Name</span></span></p>
+        </div>
+        <div class="info-item">
+          <label>Experience of Years</label>
+          <p><span th:text="${profile?.experienceYears ?: '-'}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Contact Number</label>
+          <p><span th:text="${profile?.contactNumber ?: '-'}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Skills</label>
+          <p><span th:text="${profile?.skills ?: '-'}"></span></p>
+        </div>
+      </div>
+    </div>
+    <div class="dashboard-grid">
+      <a th:href="@{/seeker/browse-jobs}" class="dashboard-card">
+        <div class="dashboard-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <h3>Browse Jobs</h3>
+        <p>Explore all available job opportunities</p>
+      </a>
+
+      <a th:href="@{/seeker/recommendations}" class="dashboard-card">
+        <div class="dashboard-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <h3>Recommended Jobs</h3>
+        <p>Get personalized job recommendations based on your skills</p>
+      </a>
+
+      <a th:href="@{/seeker/my-applications}" class="dashboard-card">
+        <div class="dashboard-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11H3m12 0h6M9 15H3m12 0h6m-7 4H3m12 0h6"></path>
+          </svg>
+        </div>
+        <h3>My Applications</h3>
+        <p>Track your job applications and their status</p>
+      </a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

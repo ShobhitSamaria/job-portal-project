@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobPortal - Find Your Dream Job</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css/style.css">
+</head>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a class="logo">JobPortal</a>
+            <div class="nav-buttons">
+                <a th:href="@{/login}" class="btn btn-secondary">Login</a>
+                <a th:href="@{/signup}" class="btn btn-primary">Register</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="hero" style="background-image: url(/css/images/hero.png); background-size: cover;">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Find Your Dream Job</h1>
+                <p>Connect with top employers and discover opportunities that match your skills and aspirations</p>
+                <div class="hero-buttons">
+                    <a th:href="@{/signup}" class="btn btn-primary btn-lg">Get Started</a>
+                    <a th:href="@{/login}" class="btn btn-secondary btn-lg">Browse Jobs</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

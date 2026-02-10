@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications - JobPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css/style.css">
+</head>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a href="index.html" class="logo">JobPortal</a>
+            <div class="nav-buttons">
+                <span style="color: var(--text-secondary); margin-right: 1rem; margin-top: 0.5rem;">Welcome</span>
+                <form th:action="@{/seeker/dashboard}" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Dashboard</button>
+                </form>
+                <form th:action="@{/logout}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>My Applications</h1>
+            <p>Track your job applications and their status</p>
+        </div>
+
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(applications)}">
+                    <td colspan="3" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        You haven't applied to any jobs yet.
+                    </td>
+                </tr>
+
+                <tr th:each="app : ${applications}">
+                    <td>
+                        <strong th:text="${app.job.jobTitle}">Frontend Developer</strong>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);" th:text="${app.job.companyName}">TechCorp Inc.</div>
+                    </td>
+                    <td th:text="${#temporals.format(app.appliedDate, 'dd MMM, yyyy')}">Jan 15, 2024</td>
+                    <td>
+                    <span th:text="${app.status}"
+                          th:style="'padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; color: white; ' +
+                                    (${app.status == 'Pending' ? 'background: #f39c12;' :
+                                     (app.status == 'Rejected' ? 'background: #e74c3c;' : 'background: #27ae60;')})">
+                        Applied
+                    </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

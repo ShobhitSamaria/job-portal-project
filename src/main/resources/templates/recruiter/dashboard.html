@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Dashboard - JobPortal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/css/style.css">
+  <style>
+    /* Popup styling */
+    .custom-notif {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 30px;
+      color: white;
+      font-weight: bold;
+      border-radius: 5px;
+      z-index: 9999;
+      display: none; /* Hidden initially */
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      animation: slideIn 0.5s ease-out;
+    }
+    .notif-success { background-color: #28a745; } /* Green */
+    .notif-delete { background-color: #dc3545; }  /* Red */
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+</head>
+<div id="popupBox" class="custom-notif">
+  <span id="popupText"></span>
+</div>
+<body>
+<header class="header">
+  <div class="container">
+    <div class="header-content">
+      <a class="logo">JobPortal</a>
+      <div class="nav-buttons">
+        <span style="color: var(--text-secondary); margin-right: 1rem; margin-top: 0.5rem;">Welcome</span>
+
+        <!-- Logout form -->
+        <form th:action="@{/logout}" method="post" style="display: inline-block;">
+          <button type="submit" class="btn btn-secondary">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<main class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Recruiter Dashboard</h1>
+      <p>Manage your job postings and find the best candidates</p>
+    </div>
+    <div class="basic-info">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>Basic Info</h2>
+        <a th:href="@{/recruiter/edit-profile}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem; text-decoration: none; display: inline-block;">
+          Edit
+        </a>      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Full Name</label>
+          <p><span th:text="${user.fullName}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Email</label>
+          <p><span th:text="${user.email}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Company Name</label>
+          <p><span th:text="${profile?.companyName ?: 'N/A'}">Default Name</span></span></p>
+        </div>
+        <div class="info-item">
+          <label>Company Website</label>
+          <p><span th:text="${profile?.companyWebsite}"></span></p>
+        </div>
+        <div class="info-item">
+          <label>Company Description</label>
+          <p><span th:text="${profile?.companyDescription}"></span></p>
+        </div>
+      </div>
+    </div>
+    <div class="dashboard-grid">
+      <a th:href="@{/recruiter/post-job}" class="dashboard-card">
+        <div class="dashboard-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </div>
+        <h3>Post Job</h3>
+        <p>Create a new job posting to attract qualified candidates</p>
+      </a>
+
+      <a th:href="@{/recruiter/my-jobs}" class="dashboard-card">
+        <div class="dashboard-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+        </div>
+        <h3>My Jobs</h3>
+        <p>View and manage your active job postings</p>
+      </a>
+
+      <a th:href="@{/recruiter/matched-candidates}" class="dashboard-card">
+        <div class="dashboard-card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <h3>Matched Candidates</h3>
+        <p>Find candidates that match your job requirements</p>
+      </a>
+    </div>
+  </div>
+</main>
+
+<script th:inline="javascript">
+  // This function creates the pop-up window
+  window.addEventListener('load', function() {
+    // Step 1: Read 'status' from URL
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    const box = document.getElementById('popupBox');
+    const text = document.getElementById('popupText');
+
+    if (status) {
+      // Step 2: Configure message and color
+      if (status === 'posted') {
+        text.innerText = "Success: Job Created Successfully!";
+        box.classList.add('notif-success');
+      } else if (status === 'deleted') {
+        text.innerText = "Removed: Job Deleted Successfully!";
+        box.classList.add('notif-delete');
+      }
+
+      // Step 3: Show the box
+      box.style.display = 'block';
+
+      // Step 4: Hide after 4 seconds and clean URL
+      setTimeout(() => {
+        box.style.display = 'none';
+        // This removes '?status=...' from address bar without refreshing
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }, 4000);
+    }
+  });
+</script>
+</body>
+</html>

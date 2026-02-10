@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Jobs - JobPortal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/css/style.css">
+  <style>
+    /* Filter Section Styles */
+    .filter-section {
+      display: flex; gap: 1rem; margin-bottom: 2rem; background: #f8f9fa; padding: 1.5rem; border-radius: 8px; align-items: flex-end;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .filter-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+
+    /* Modal Styles */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal-content {
+      background-color: white;
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 650px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xl);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }    .modal-footer { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; }
+    /* Matching Employer's View Design */
+    .modal-detail { margin-bottom: 1.5rem; }
+    .modal-detail h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
+    }
+    .modal-detail p { color: var(--text-primary); line-height: 1.6; margin: 0; }
+
+    .modal-skills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+
+    .experience-badge {
+      background-color: var(--bg-light);
+      color: var(--primary-color);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Popup styling */
+    .custom-notif {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 30px;
+      color: white;
+      font-weight: bold;
+      border-radius: 5px;
+      z-index: 9999;
+      display: none;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      animation: slideIn 0.5s ease-out;
+    }
+    .notif-success { background-color: #28a745; } /* Green color for Apply */
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+
+</head>
+<body>
+<div id="popupBox" class="custom-notif">
+  <span id="popupText"></span>
+</div>
+<header class="header">
+  <div class="container">
+    <div class="header-content">
+      <a href="/seeker/dashboard" class="logo">JobPortal</a>
+      <div class="nav-buttons">
+        <span style="color: var(--text-secondary); margin-right: 1rem; margin-top: 0.5rem;">Welcome</span>
+        <form th:action="@{/seeker/dashboard}" method="get" style="display: inline-block;">
+          <button type="submit" class="btn btn-secondary">Dashboard</button>
+        </form>
+        <form th:action="@{/logout}" method="post" style="display: inline-block;">
+          <button type="submit" class="btn btn-secondary">Logout</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard">
+  <div class="container">
+    <div class="dashboard-header">
+      <h1>Browse Jobs</h1>
+      <p>Discover job opportunities that match your skills</p>
+    </div>
+
+    <form th:action="@{/seeker/browse-jobs}" method="get" class="filter-section">
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select name="sort" class="form-control form-input" style="padding: 0.5rem;">
+          <option value="latest">Latest Posts</option>
+          <option value="oldest">Oldest Posts</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="height: 40px;">Filter</button>
+    </form>
+
+    <div class="table-container">
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Job Title</th>
+          <th>Required Skills</th>
+          <th>Experience</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="job : ${jobs}">
+          <td>
+            <strong th:text="${job.jobTitle}">Job Title</strong>
+            <div style="font-size: 0.9rem; color: var(--text-secondary);" th:text="${job.companyName}">Company</div>
+          </td>
+          <td>
+                        <span th:each="skill : ${#strings.arraySplit(job.requiredSkills, ',')}"
+                              th:text="${skill}"
+                              style="background: var(--primary-color); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; margin-right: 0.25rem; display: inline-block; margin-bottom: 2px;">
+                        </span>
+          </td>
+          <td th:text="${job.minExperience}">Exp</td>
+          <td>
+            <button class="btn btn-primary"
+                    th:data-applied="${appliedJobIds.contains(job.id)}"
+                    th:onclick="viewJobDetails([[${job.jobTitle}]], [[${job.jobDescription}]], [[${job.requiredSkills}]], [[${job.minExperience}]], [[${job.id}]], this.getAttribute('data-applied'))">
+              View
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div id="notification-container"></div>
+
+<script th:inline="javascript">
+  // This function creates the pop-up window
+  function showNotification(message, type) {
+    const container = document.getElementById('notification-container');
+    const notification = document.createElement('div');
+
+    // Add classes for styling
+    notification.className = `toast-notification ${type === 'success' ? 'toast-success' : 'toast-error'}`;
+    notification.innerHTML = `<span>${message}</span>`;
+
+    container.appendChild(notification);
+
+    // Remove the notification after 4 seconds
+    setTimeout(() => {
+      notification.style.opacity = '0';
+      setTimeout(() => notification.remove(), 500);
+    }, 4000);
+  }
+
+  /* Check for messages sent from Spring Boot Controller */
+  const successMsg = [[${successMsg}]];
+  const deleteMsg = [[${deleteMsg}]];
+  const errorMsg = [[${errorMsg}]];
+
+  if (successMsg) showNotification(successMsg, 'success');
+  if (deleteMsg) showNotification(deleteMsg, 'error');
+  if (errorMsg) showNotification(errorMsg, 'error');
+</script>
+
+<div id="jobModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Job Details</h2>
+      <button type="button" class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-detail">
+        <h4 style="color: var(--primary-color);">Job Title</h4>
+        <p id="m-title"></p>
+      </div>
+      <div class="modal-detail">
+        <h4 style="color: var(--primary-color);">Job Description</h4>
+        <p id="m-desc"></p>
+      </div>
+      <div class="modal-detail">
+        <h4 style="color: var(--primary-color);">Minimum Experience</h4>
+        <span id="m-exp"></span>
+      </div>
+      <div class="modal-detail">
+        <h4 style="color: var(--primary-color);">Required Skills</h4>
+        <div id="m-skills" class="modal-skills">
+        </div>
+      </div>
+      <div class="modal-detail">
+        <h4 style="color: var(--primary-color);">Posted Date</h4>
+        <p id="m-date"></p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+
+      <form id="applyForm" method="post">
+        <button type="submit" id="modalApplyBtn" class="btn btn-primary">Apply Now</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+
+  window.addEventListener('load', function() {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    const box = document.getElementById('popupBox');
+    const text = document.getElementById('popupText');
+
+    if (status === 'applied' && box && text) {
+      text.innerText = "Success: Applied to Job Successfully!";
+      box.classList.add('notif-success');
+      box.style.display = 'block';
+
+      // Hide after 4 seconds and clean URL
+      setTimeout(() => {
+        box.style.display = 'none';
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }, 4000);
+    }
+  });
+
+
+
+  function viewJobDetails(title, desc, skills, exp, jobId, isApplied) {
+    try {
+      // 1. Populate simple fields
+      document.getElementById('m-title').innerText = title;
+      document.getElementById('m-desc').innerText = desc;
+      document.getElementById('m-exp').innerText = exp;
+
+      // Handle Skills (Convert comma string to tags)
+      const skillsContainer = document.getElementById('m-skills');
+      skillsContainer.innerHTML = ''; // Clear old tags
+
+      if(skills) {
+        const skillsArray = skills.split(',');
+        skillsArray.forEach(skill => {
+          const span = document.createElement('span');
+          span.style.cssText = "background: var(--primary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.8rem;";
+          span.innerText = skill.trim();
+          skillsContainer.appendChild(span);
+        });
+      }
+
+      // 2. Setup Form Action
+      const applyForm = document.getElementById('applyForm');
+      const applyBtn = document.getElementById('modalApplyBtn');
+      applyForm.action = '/seeker/apply-job/' + jobId;
+
+      // 3. Apply Button Logic
+      if (isApplied === "true") {
+        applyBtn.innerText = "Already Applied";
+        applyBtn.disabled = true;
+        applyBtn.style.backgroundColor = "#ccc";
+        applyBtn.style.cursor = "not-allowed";
+      } else {
+        applyBtn.innerText = "Apply Now";
+        applyBtn.disabled = false;
+        applyBtn.style.backgroundColor = "";
+        applyBtn.style.cursor = "pointer";
+      }
+
+      // 4. Show Modal
+      document.getElementById('jobModal').classList.add('show');
+
+    } catch (err) {
+      console.error("Error opening modal:", err);
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('jobModal').classList.remove('show');
+  }
+
+  // Close modal on outside click
+  window.onclick = function(event) {
+    let modal = document.getElementById('jobModal');
+    if (event.target == modal) closeModal();
+  }
+</script>
+</body>
+</html>

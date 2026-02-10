@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - JobPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css/style.css">
+    <style>
+        .edit-form-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        #passwordButtonSection p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .edit-profile-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a href="index.html" class="logo">JobPortal</a>
+            <div class="nav-buttons">
+                <span style="color: var(--text-secondary); margin-right: 1rem; margin-top: 0.5rem;">Welcome</span>
+                <form th:action="@{/seeker/dashboard}" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Dashboard</button>
+                </form>
+                <form th:action="@{/logout}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+<main class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Edit Profile</h1>
+            <p>Update your profile information and manage your account</p>
+        </div>
+
+        <div>
+            <!-- Left Side: Edit Profile Form -->
+            <div class="edit-form-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="margin: 0;">Profile Information</h2>
+                </div>
+                <form th:action="@{/seeker/update-profile}" th:object="${profile}" method="post">
+                    <div class="form-group">
+                        <label class="form-label">Name *</label>
+                        <input type="text" th:value="${user.fullName}" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" th:value="${user.email}" readonly class="form-input" style="background-color: #e9ecef;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Qualification *</label>
+                        <input type="text" class="form-input" th:field="*{qualification}" placeholder="e.g. MCA from NIT Trichy" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label  class="form-label">Experience of Years *</label>
+                        <input type="text"  class="form-input" th:field="*{experienceYears}" placeholder="e.g. 3 years">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Skills</label>
+                        <input type="text"  class="form-input" th:field="*{skills}" placeholder="e.g. Java, JavaScript, Python">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contact Number</label>
+                        <input type="text"  class="form-input" th:field="*{contactNumber}" placeholder="e.g. +91 098765432">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='/seeker/dashboard'">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Compiled class files
+target/
+*.class
+
+# Log files
+*.log
+
+# IDE files
+.idea/
+.settings/
+.project/
+.classpath/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database (Optional, if you don't want to share local DB files)
+*.sql

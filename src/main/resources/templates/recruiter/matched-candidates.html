@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Matched Candidates - JobPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/css/style.css">
+</head>
+<style>
+    /* Progress Bar for Matching Score */
+    .match-progress {
+        width: 100px; height: 8px; background: #eee; border-radius: 5px; overflow: hidden;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        padding: 0.25rem;
+        border-radius: var(--radius-sm);
+    }
+    .match-fill { height: 100%; border-radius: 5px; }
+    .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+    .modal.show { display: flex; align-items: center; justify-content: center; }
+    .modal-content { background: white; padding: 20px; border-radius: 10px; width: 80%; max-width: 1100px; }
+</style>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <a th:href="@{/recruiter/dashboard}" class="logo">JobPortal</a>
+            <div class="nav-buttons">
+                <span style="color: var(--text-secondary); margin-right: 1rem;">Welcome</span>
+                <form th:action="@{/recruiter/dashboard}" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Dashboard</button>
+                </form>
+                <form th:action="@{/logout}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="dashboard">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Matched Candidates</h1>
+            <p>View candidates who have applied to your job postings</p>
+        </div>
+
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Job Posted Date</th>
+                    <th>Number of Candidates Applied</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody th:each="job : ${jobs}">
+                <tr>
+                    <td>
+                        <strong th:text="${job.jobTitle}">Job Title</strong>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);" th:text="${job.companyName}">Company</div>
+                    </td>
+                    <td th:text="${#temporals.format(job.postedDate, 'dd MMM, yyyy')}">Jan 20, 2024</td>
+                    <td>
+                        <span th:text="${job.applications != null ? #lists.size(job.applications) : 0}">0</span>                    </td>
+                    <td>
+                        <button class="btn btn-primary"
+                                style="padding: 0.5rem 1rem; font-size: 0.9rem;"
+                                th:data-jobid="${job.id}"
+                                th:data-jobtitle="${job.jobTitle}"
+                                onclick="fetchAndOpenModal(this.getAttribute('data-jobid'), this.getAttribute('data-jobtitle'))">
+                            View Candidates
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<<div id="candidatesModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Applied Candidates</h2>
+            <button class="close-btn" onclick="closeCandidatesModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4 id="modalJobTitle" style="margin-bottom: 1rem; color: var(--primary-color);"></h4>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Candidate Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th style="text-align: center;">Match %</th>
+                    </tr>
+                    </thead>
+                    <tbody id="candidatesList">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function fetchAndOpenModal(jobId, jobTitle) {
+        // 1. Set Title and Show Loading
+        document.getElementById('modalJobTitle').innerText = "Job: " + jobTitle;
+        const list = document.getElementById('candidatesList');
+        list.innerHTML = '<tr><td colspan="4" style="text-align:center;">Fetching Candidates...</td></tr>';
+
+        // Show Modal
+        document.getElementById('candidatesModal').classList.add('show');
+
+        try {
+            // 2. Fetch data from our API
+            const response = await fetch(`/recruiter/api/candidates/${jobId}`);
+            const data = await response.json();
+
+            list.innerHTML = ''; // Clear loading message
+
+            if (data.length === 0) {
+                list.innerHTML = '<tr><td colspan="4" style="text-align:center;">No one has applied yet.</td></tr>';
+                return;
+            }
+
+            // 3. Loop and Create Rows
+            data.forEach(c => {
+                // Determine Color based on match percentage
+                let statusColor = 'progress-danger';
+                let textColor = 'var(--danger-color)';
+
+                if (c.matchPercentage >= 75) {
+                    statusColor = 'progress-success';
+                    textColor = 'var(--success-color)';
+                } else if (c.matchPercentage >= 45) {
+                    statusColor = 'progress-warning';
+                    textColor = 'var(--warning-color)';
+                }
+
+                const row = `
+                <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.email}</td>
+                    <td>${c.contact || 'N/A'}</td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div class="progress-container" style="width: 80px; height: 6px; background: #eee; border-radius: 4px;">
+                                <div class="progress-bar ${statusColor}" style="width: ${c.matchPercentage}%; height:100%; border-radius:4px;"></div>
+                            </div>
+                            <span class="progress-text" style="color: ${textColor}; font-weight:bold; font-size:0.8rem;">${c.matchPercentage}%</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+                list.insertAdjacentHTML('beforeend', row);
+            });
+
+        } catch (error) {
+            console.error("Fetch Error:", error);
+            list.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">Failed to load data.</td></tr>';
+        }
+    }
+
+    function closeCandidatesModal() {
+        document.getElementById('candidatesModal').classList.remove('show');
+    }
+
+
+
+    window.onclick = function(event) {
+        let modal = document.getElementById('candidatesModal');
+        if (event.target == modal) closeCandidatesModal();
+    }
+</script>
+</body>
+</html>
